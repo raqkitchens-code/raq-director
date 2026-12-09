@@ -103,11 +103,24 @@
   // ---------- الصوت ----------
   let voices = []
   function loadVoices() { try { voices = speechSynthesis.getVoices() || [] } catch (e) { voices = [] } }
-  try { loadVoices(); speechSynthesis.onvoiceschanged = loadVoices } catch (e) {}
+  try { loadVoices(); speechSynthesis.onvoiceschanged = () => { loadVoices(); const h = location.hash.slice(1); const t = document.querySelector('.tabs button[aria-pressed="true"]'); if (h.startsWith("edit-") && t && t.dataset.t === "voice") edit(ch(h.slice(5)), "voice") } } catch (e) {}
   const arVoices = () => voices.filter((v) => /^ar/i.test(v.lang))
+  // الأصوات العربي مترتبة: المصري الأول، وبعده الأصوات الطبيعية (اللي بتشتغل بالنت أو المحسّنة)
+  function rankedAr() {
+    const sc = (v) => (/^ar[-_]EG/i.test(v.lang) ? 4 : 0) + (/natural|online|network|enhanced|premium|neural/i.test(v.name + " " + v.voiceURI) ? 3 : 0) + (v.localService ? 0 : 1)
+    return arVoices().slice().sort((a, b) => sc(b) - sc(a))
+  }
+  // ٥ أصوات لكل شخصية: صوت من أصوات الجهاز + نبرة وسرعة قريبين من الطبيعي (النبرة البعيدة بتبان إلكترونية)
+  const PRESETS = {
+    rashid: [["هادي وناشف", 0, 0.92, 0.93], ["عادي جدًا", 1, 0.97, 0.98], ["صوت تقيل", 2, 0.86, 0.9], ["شاب عملي", 3, 1.0, 1.0], ["واطي وبطيء", 4, 0.9, 0.85]],
+    lamaa: [["شقية وسريعة", 0, 1.18, 1.08], ["دلوعة", 1, 1.25, 1.02], ["واثقة", 2, 1.1, 1.0], ["بنت بلد", 3, 1.15, 1.1], ["رقيقة", 4, 1.2, 0.95]],
+    waqar: [["ست كبيرة حكّاءة", 0, 0.95, 0.85], ["فخمة وهادية", 1, 0.92, 0.82], ["دافية", 2, 1.0, 0.88], ["رزينة", 3, 0.9, 0.86], ["الجدة", 4, 0.97, 0.8]],
+    osta: [["عالي ومتحمس", 0, 1.08, 1.15], ["أسطى ورشة", 1, 1.02, 1.12], ["مستعجل", 2, 1.1, 1.22], ["صوت بلدي", 3, 1.0, 1.08], ["دوشة", 4, 1.12, 1.18]],
+  }
+  function presetVoice(slot) { const r = rankedAr(); return r.length ? r[slot % r.length] : null }
   function pickVoice(c) {
     const v = voices.find((x) => x.voiceURI === c.voice.uri)
-    return v || voices.find((x) => /^ar[-_]EG/i.test(x.lang)) || arVoices()[0] || null
+    return v || rankedAr()[0] || null
   }
   let player = null, talkCb = null
   function stop() { try { speechSynthesis.cancel() } catch (e) {} if (player) { player.pause(); player = null } setTalk(false) }
@@ -272,13 +285,26 @@
     if (tab === "voice") {
       loadVoices()
       const list = voices.slice().sort((a, b) => (/^ar/i.test(b.lang) ? 1 : 0) - (/^ar/i.test(a.lang) ? 1 : 0))
-      T.innerHTML = `<p class="small">الأصوات دي اللي على الجهاز نفسه. لو مفيش صوت عربي، نزّله من: الإعدادات ← تحويل النص لكلام ← العربية. ولو عندك مقطع متسجل لإجابة، بيشتغل هو بدل الصوت ده.</p>
+      const ps = PRESETS[c.id] || PRESETS.rashid, nAr = rankedAr().length
+      T.innerHTML = `<h3>اختار صوت من ٥</h3>
+        <div class="presets">${ps.map((p, i) => { const v = presetVoice(p[1]); return `<div class="pre ${c.voice.preset === i ? "on" : ""}"><b>${i + 1}. ${esc(p[0])}</b><span class="small" dir="ltr">${esc(v ? v.name : "")}</span><div class="hrow"><button class="btn sm" data-p="${i}" data-a="hear">اسمع</button><button class="btn sm pri" data-p="${i}" data-a="pick">اختاره</button></div></div>` }).join("")}</div>
+        <p class="small">${nAr ? `على الجهاز ده ${nAr} صوت عربي، والخمسة معمولين منهم بنبرة وسرعة مختلفة.` : "مفيش صوت عربي على الجهاز ده. نزّله من الإعدادات: تحويل النص لكلام، وبعدين محرك جوجل، وبعدين العربية."} أكتر صوت طبيعي غالبًا بيبقى من الأصوات اللي بتشتغل بالنت. ولو عايز صوت بشري ١٠٠٪: ولّد المقاطع بصوت بشري وارفعها من «الكلام».</p>
+        <details><summary>ضبط بإيدك</summary>
+        <p class="small">الأصوات دي اللي على الجهاز نفسه. لو مفيش صوت عربي، نزّله من: الإعدادات ← تحويل النص لكلام ← العربية. ولو عندك مقطع متسجل لإجابة، بيشتغل هو بدل الصوت ده.</p>
         <label>الصوت<select id="vs"><option value="">تلقائي (أول صوت عربي)</option>${list.map((v) => `<option value="${esc(v.voiceURI)}" ${v.voiceURI === c.voice.uri ? "selected" : ""}>${esc(v.name)} · ${esc(v.lang)}</option>`).join("")}</select></label>
         <label>النبرة: <b id="pvv">${c.voice.pitch}</b><input type="range" id="vp" min="0.5" max="2" step="0.05" value="${c.voice.pitch}"></label>
         <label>السرعة: <b id="rvv">${c.voice.rate}</b><input type="range" id="vr" min="0.6" max="1.6" step="0.05" value="${c.voice.rate}"></label>
         <div class="hrow"><button class="btn pri" id="vt">اسمعه</button></div>
         <p class="small">${voices.length ? (arVoices().length ? "" : "مفيش صوت عربي على الجهاز ده.") : "الجهاز ده مش مديني أصوات. جرب على التابلت."}</p>
+        </details>
         <p class="small"><b>للي هيسجّل بصوته:</b> ${esc(c.direction)}</p>`
+      T.querySelector(".presets").addEventListener("click", (e) => {
+        const b = e.target.closest("button[data-p]"); if (!b) return
+        const p = ps[+b.dataset.p], v = presetVoice(p[1])
+        const trial = { ...c, voice: { uri: v ? v.voiceURI : "", pitch: p[2], rate: p[3] } }
+        if (b.dataset.a === "hear") speak(trial, c.qa[0] ? c.qa[0].a : c.name)
+        if (b.dataset.a === "pick") { c.voice = { ...trial.voice, preset: +b.dataset.p }; save(); edit(c, "voice") }
+      })
       document.getElementById("vs").onchange = (e) => { c.voice.uri = e.target.value; save() }
       document.getElementById("vp").oninput = (e) => { c.voice.pitch = +e.target.value; document.getElementById("pvv").textContent = e.target.value; save() }
       document.getElementById("vr").oninput = (e) => { c.voice.rate = +e.target.value; document.getElementById("rvv").textContent = e.target.value; save() }

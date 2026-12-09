@@ -65,3 +65,4 @@ h3{margin:18px 0 6px}
 .bulk{border:1px dashed var(--wood);border-radius:14px;padding:12px;margin:8px 0 14px}.bulk .btn{display:inline-flex}
 .fname{margin:2px 0}
 #qf{margin:4px 0 8px}.qa[hidden],.chips button[hidden]{display:none}
+.presets{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px}.pre{border:1px solid var(--line);border-radius:12px;padding:10px;background:#202020;display:flex;flex-direction:column;gap:2px}.pre.on{border-color:var(--wood);box-shadow:0 0 0 2px var(--wood) inset}.pre .hrow{justify-content:flex-start}

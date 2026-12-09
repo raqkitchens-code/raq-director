@@ -1,5 +1,5 @@
 // عيلة راق: نسخة من غير نت. طلبات من نفس الموقع بس، والتطبيق مش بيكلم أي سيرفر تاني.
-const CACHE = "raq-family-v3"
+const CACHE = "raq-family-v4"
 const SHELL = ["/family/", "/family/index.html", "/family/style.css", "/family/app.js", "/family/defaults.js", "/family/manifest.webmanifest", "/family/icon.svg", "/family/icon-192.png"]
 
 self.addEventListener("install", (e) => {
