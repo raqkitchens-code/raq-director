@@ -64,3 +64,4 @@ h3{margin:18px 0 6px}
 @media(max-width:900px){.stage,.ed{grid-template-columns:minmax(0,1fr)}.prev{position:static}.cols{grid-template-columns:1fr 1fr}}
 .bulk{border:1px dashed var(--wood);border-radius:14px;padding:12px;margin:8px 0 14px}.bulk .btn{display:inline-flex}
 .fname{margin:2px 0}
+#qf{margin:4px 0 8px}.qa[hidden],.chips button[hidden]{display:none}

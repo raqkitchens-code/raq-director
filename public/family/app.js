@@ -46,7 +46,16 @@
     await openDB()
     let st = await getKV("state")
     if (!st) { try { st = JSON.parse(localStorage.getItem("raq-family") || "null") } catch (e) {} }
-    S = st && st.chars ? st : { chars: clone(D.chars), kiosk: null, idleVoice: false }
+    S = st && st.chars ? st : { chars: clone(D.chars), kiosk: null, idleVoice: false, dataVersion: D.version }
+    if ((S.dataVersion || 0) < D.version) {
+      // كلام جديد من راق: الأسئلة الأصلية تتحدث، واللي إنت ضفته بإيدك بيفضل، والشكل والصوت ما بيتغيروش
+      S.chars.forEach((c) => {
+        const d = D.chars.find((x) => x.id === c.id); if (!d) return
+        const mine = c.qa.filter((x) => !/^[a-z]+-\d+$/.test(x.id))
+        c.qa = clone(d.qa).concat(mine)
+      })
+      S.dataVersion = D.version; setKV("state", S)
+    }
     audioSet = new Set((await audioKeys()) || [])
   }
   const ch = (id) => S.chars.find((c) => c.id === id)
@@ -171,7 +180,8 @@
         <p class="heard" id="heard"></p>
         <div class="ask">${sr ? `<button class="mic" id="mic" aria-label="اتكلم"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3" fill="none" stroke="currentColor" stroke-width="2"/></svg><span>اتكلم</span></button>` : ""}
         <form id="f" class="tf"><input id="tq" placeholder="أو اكتب سؤالك هنا" autocomplete="off"><button class="btn pri">اسأل</button></form></div>
-        <div class="chips" id="chips">${c.qa.map((x, i) => `<button data-i="${i}">${esc(x.q)}</button>`).join("")}</div></div></div></div>`
+        <div class="chips" id="chips">${c.qa.map((x, i) => `<button data-i="${i}" ${x.main || c.qa.length <= 14 ? "" : 'class="more" hidden'}>${esc(x.q)}</button>`).join("")}</div>
+        ${c.qa.length > 14 ? `<div class="hrow"><button class="btn sm" id="allq">كل الأسئلة (${c.qa.length})</button></div>` : ""}</div></div></div>`
     const answer = (x) => { const t = /\[يملاه/.test(x.a) || !x.a.trim() ? "دي لسه خالد هيحكيلي عنها. هسأل فيها خالد وأرد عليك." : x.a; document.getElementById("bub").textContent = t; speak(c, t, t === x.a ? x.id : null); idle() }
     const ask = (text) => {
       document.getElementById("heard").textContent = text ? "سمعتك بتقول: " + text : ""
@@ -179,6 +189,8 @@
       if (x) return answer(x)
       const t = fallback(c); document.getElementById("bub").textContent = t; speak(c, t); idle()
     }
+    const allq = document.getElementById("allq")
+    if (allq) allq.onclick = () => { const open = allq.dataset.open === "1"; document.querySelectorAll("#chips .more").forEach((b) => { b.hidden = open }); allq.dataset.open = open ? "0" : "1"; allq.textContent = open ? `كل الأسئلة (${c.qa.length})` : "الأسئلة الأساسية بس" }
     document.getElementById("chips").addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) answer(c.qa[+b.dataset.i]) })
     document.getElementById("f").addEventListener("submit", (e) => { e.preventDefault(); const v = document.getElementById("tq").value.trim(); if (v) { ask(v); document.getElementById("tq").value = "" } })
     document.getElementById("face").addEventListener("click", () => { const x = c.qa.find((q) => /المس/.test(q.q)) || c.qa[0]; answer(x) })
@@ -303,7 +315,8 @@
     T.innerHTML = `<p class="small">كل سؤال ليه إجابة، وكلمات بيفهم منها العميل بيسأل عن إيه، ومقطع صوت لو عايز. المقطع: سجّله هنا أو ارفعه من الموبايل.</p>
       <div class="bulk"><b>ارفع أصوات كتير مرة واحدة</b><p class="small">اختار الملفات كلها مع بعض. كل ملف بيروح للإجابة اللي رقمها في اسمه: ملف اسمه ٣ أو فيه ٠٣ بيروح للسؤال التالت. أو سمّيه باسم الملف المكتوب تحت كل سؤال.</p>
       <label class="btn pri">اختار الملفات<input type="file" id="bulk" accept="audio/*" multiple hidden></label><p class="small" id="bmsg"></p></div>
-      <div id="ql">${c.qa.map((x, i) => `<div class="qa" data-i="${i}">
+      <input id="qf" placeholder="دوّر في الأسئلة (${c.qa.length})" autocomplete="off">
+      <div id="ql">${c.qa.map((x, i) => `<div class="qa" data-i="${i}" data-s="${esc(norm(x.q + " " + x.a))}">
         <label>السؤال<input data-f="q" value="${esc(x.q)}"></label>
         <label>الإجابة<textarea data-f="a" rows="3">${esc(x.a)}</textarea></label>
         <label>كلمات بيفهم منها (بينهم فاصلة)<input data-f="kw" value="${esc((x.kw || []).join("، "))}"></label>
@@ -315,6 +328,7 @@
         <div class="hrow"><button class="btn sm" data-a="up1" ${i === 0 ? "disabled" : ""}>لفوق</button><button class="btn sm" data-a="dn1" ${i === c.qa.length - 1 ? "disabled" : ""}>لتحت</button><button class="btn sm warn" data-a="del">امسح السؤال</button></div></div>`).join("")}</div>
       <div class="hrow"><button class="btn pri" id="add">ضيف سؤال</button></div>`
     const ql = document.getElementById("ql")
+    document.getElementById("qf").oninput = (e) => { const t = norm(e.target.value); ql.querySelectorAll(".qa").forEach((b) => { b.hidden = !!t && !b.dataset.s.includes(t) }) }
     document.getElementById("bulk").onchange = async (e) => {
       const files = Array.from(e.target.files || []), done = [], miss = []
       for (const f of files) {
