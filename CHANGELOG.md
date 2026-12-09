@@ -1,5 +1,15 @@
 # Changelog
 
+## family 1 — 2026-12-09
+- New separate app at `/family/` («عيلة راق»), installable on its own: the four talking package
+  models (رشيد، لمعة، وقار، الأسطى). Static files in `public/family/`, no build step, no server.
+- Ask by voice (browser speech recognition, Khaled's request 2026-12-09) or by typing; the answer is
+  the closest question by keywords, otherwise «دي هسأل فيها خالد». Facts from master data, no prices.
+- Each answer speaks a recorded clip if one was added (record in the app or upload a file), else the
+  device voice with its own pitch and rate per character.
+- Editor per model: face (eyes, mark, mouth, colours), voice, questions and answers, opening lines,
+  kiosk mode, backup file. Everything stays on the device (IndexedDB).
+
 ## 0.3.0 — 2026-10-04
 - Android app (Capacitor) around the same screens, built by CI as an installable APK.
 - Native camera (CameraX): reaches the ultra-wide through zoom below 1× on the main camera,
