@@ -301,10 +301,13 @@
 
   function renderQA(c, T) {
     T.innerHTML = `<p class="small">كل سؤال ليه إجابة، وكلمات بيفهم منها العميل بيسأل عن إيه، ومقطع صوت لو عايز. المقطع: سجّله هنا أو ارفعه من الموبايل.</p>
+      <div class="bulk"><b>ارفع أصوات كتير مرة واحدة</b><p class="small">اختار الملفات كلها مع بعض. كل ملف بيروح للإجابة اللي رقمها في اسمه: ملف اسمه ٣ أو فيه ٠٣ بيروح للسؤال التالت. أو سمّيه باسم الملف المكتوب تحت كل سؤال.</p>
+      <label class="btn pri">اختار الملفات<input type="file" id="bulk" accept="audio/*" multiple hidden></label><p class="small" id="bmsg"></p></div>
       <div id="ql">${c.qa.map((x, i) => `<div class="qa" data-i="${i}">
         <label>السؤال<input data-f="q" value="${esc(x.q)}"></label>
         <label>الإجابة<textarea data-f="a" rows="3">${esc(x.a)}</textarea></label>
         <label>كلمات بيفهم منها (بينهم فاصلة)<input data-f="kw" value="${esc((x.kw || []).join("، "))}"></label>
+        <p class="small fname">${i + 1}. اسم الملف:</p><p class="small fname" dir="ltr">${esc(x.id)}</p>
         <div class="hrow aud"><span class="small">${audioSet.has(x.id) ? "فيه مقطع صوت" : "مفيش مقطع، بيستخدم الصوت الآلي"}</span>
           <button class="btn sm" data-a="play">اسمع</button><button class="btn sm" data-a="rec">سجّل</button>
           <label class="btn sm">ارفع مقطع<input type="file" accept="audio/*" data-a="up" hidden></label>
@@ -312,6 +315,18 @@
         <div class="hrow"><button class="btn sm" data-a="up1" ${i === 0 ? "disabled" : ""}>لفوق</button><button class="btn sm" data-a="dn1" ${i === c.qa.length - 1 ? "disabled" : ""}>لتحت</button><button class="btn sm warn" data-a="del">امسح السؤال</button></div></div>`).join("")}</div>
       <div class="hrow"><button class="btn pri" id="add">ضيف سؤال</button></div>`
     const ql = document.getElementById("ql")
+    document.getElementById("bulk").onchange = async (e) => {
+      const files = Array.from(e.target.files || []), done = [], miss = []
+      for (const f of files) {
+        const base = norm(f.name.replace(/\.[^.]+$/, ""))
+        let x = c.qa.find((q) => norm(q.id) === base)
+        if (!x) { const m = base.match(/(\d+)(?!.*\d)/); if (m) x = c.qa[+m[1] - 1] }
+        if (x) { await setAudio(x.id, f); audioSet.add(x.id); done.push(c.qa.indexOf(x) + 1) } else miss.push(f.name)
+      }
+      renderQA(c, T)
+      const bm = document.getElementById("bmsg")
+      if (bm) bm.textContent = `اتركب ${done.length} مقطع` + (done.length ? ` على الأسئلة: ${done.sort((a, b) => a - b).join("، ")}.` : ".") + (miss.length ? ` وفيه ${miss.length} ملف ما عرفتش أوديهم فين (مفيش رقم في الاسم).` : "")
+    }
     ql.addEventListener("input", (e) => {
       const box = e.target.closest(".qa"); if (!box || !e.target.dataset.f) return
       const x = c.qa[+box.dataset.i], f = e.target.dataset.f

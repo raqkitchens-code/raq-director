@@ -62,3 +62,5 @@ h3{margin:18px 0 6px}
 .mbox{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px;max-width:520px;width:100%}
 .recdot::before{content:"";display:inline-block;width:14px;height:14px;border-radius:50%;background:#e05a4a;margin-inline-end:8px;animation:pu 1s infinite}
 @media(max-width:900px){.stage,.ed{grid-template-columns:minmax(0,1fr)}.prev{position:static}.cols{grid-template-columns:1fr 1fr}}
+.bulk{border:1px dashed var(--wood);border-radius:14px;padding:12px;margin:8px 0 14px}.bulk .btn{display:inline-flex}
+.fname{margin:2px 0}
