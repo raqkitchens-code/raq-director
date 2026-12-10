@@ -1,0 +1,21 @@
+{
+  "name": "عيلة راق",
+  "short_name": "عيلة راق",
+  "description": "موديلات باقات راق اللي بتتكلم: رشيد ولمعة ووقار والأسطى",
+  "lang": "ar",
+  "dir": "rtl",
+  "id": "/family/",
+  "start_url": "/family/",
+  "scope": "/family/",
+  "display": "fullscreen",
+  "display_override": ["fullscreen", "standalone"],
+  "orientation": "any",
+  "background_color": "#1b1b1b",
+  "theme_color": "#2e2e2e",
+  "icons": [
+    { "src": "/family/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/family/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/family/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
+    { "src": "/family/icon.svg", "sizes": "any", "type": "image/svg+xml" }
+  ]
+}

@@ -5,3 +5,4 @@
 - UI text is Egyptian Arabic. English words never inside an Arabic sentence.
 - Code via branch → PR → CI → merge commit (DEC-37). Before pushing: `npm run typecheck && npm test && npm run build`.
 - Android app: `android/` (Capacitor + `RaqCameraPlugin.java`). Built only in CI (`.github/workflows/android.yml`); the sandbox cannot reach Google's Maven. Install notes in `docs/ANDROID.md`.
+- `/family/` («عيلة راق») is a separate static app in `public/family/` (no build step): talking package models for the showroom tablets. Its own manifest and service worker, scope `/family/`. Facts come from RAQ master data; no prices.

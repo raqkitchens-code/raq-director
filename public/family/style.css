@@ -1,0 +1,68 @@
+/* عيلة راق: فحمي وخشب، كشك معرض */
+:root{--bg:#1b1b1b;--ink:#f1efeb;--mut:#aaa59d;--card:#262626;--line:#3c3c3c;--wood:#C89B6A;--ch:#2E2E2E;color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--ink);font:17px/1.6 "IBM Plex Sans Arabic","Noto Sans Arabic",Tahoma,sans-serif;overflow-x:hidden;-webkit-tap-highlight-color:transparent}
+.boot{padding:40px;text-align:center;color:var(--mut)}
+h1,h2,h3{margin:0;line-height:1.2}
+a{color:inherit}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;font:inherit;font-weight:600;color:var(--ink);background:#333;border:1px solid #555;border-radius:12px;padding:10px 16px;min-height:48px;text-decoration:none;cursor:pointer}
+.btn.pri{background:var(--wood);border-color:var(--wood);color:#1c1c1c}
+.btn.sm{min-height:44px;padding:6px 12px;font-size:15px}
+.btn.warn{border-color:#8a4a4a;color:#f0b3b3}
+.btn:disabled{opacity:.4}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--wood);outline-offset:2px}
+.bar{padding:max(20px,env(safe-area-inset-top)) 20px 8px}.bar h1{font-size:clamp(30px,5vw,46px)}.bar p{color:var(--mut);margin:.3em 0 0}
+.homegrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:16px;padding:16px 20px}
+.hc{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;text-align:center}
+.hface{display:block;border-radius:14px;overflow:hidden;border:6px solid #3a3a3a}.hface svg{display:block;width:100%;height:auto}
+.hc h2{font-size:26px;margin-top:10px}.hc p{margin:0 0 10px;color:var(--mut)}
+.hrow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;margin:8px 0}
+.foot{color:var(--mut);font-size:14px;padding:16px 20px 30px}
+.talkv{min-height:100vh;display:flex;flex-direction:column;padding-bottom:env(safe-area-inset-bottom)}
+.tbar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:max(10px,env(safe-area-inset-top)) 14px 10px;background:var(--ch)}
+.tbar b{font-size:19px;user-select:none;-webkit-user-select:none;flex:1;text-align:center}
+.stage{flex:1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;padding:18px;align-items:start}
+.face{display:block;width:100%;padding:0;border:12px solid #3a3a3a;border-radius:24px;background:#000;overflow:hidden;cursor:pointer;aspect-ratio:4/3}
+.face svg{display:block;width:100%;height:100%}
+.blink{animation:bl 4.5s infinite;transform-origin:center;transform-box:fill-box}
+@keyframes bl{0%,94%,100%{transform:scaleY(1)}97%{transform:scaleY(.1)}}
+.talk .mouth{animation:mo .2s infinite alternate;transform-origin:center;transform-box:fill-box}
+@keyframes mo{from{transform:scaleY(.35)}to{transform:scaleY(1.4)}}
+@media(prefers-reduced-motion:reduce){.blink,.talk .mouth{animation:none}}
+.bubble{background:#f4f1ec;color:#1c1c1c;border-radius:20px;padding:18px 20px;font-size:clamp(19px,2.3vw,26px);font-weight:600;line-height:1.6;min-height:130px}
+.bubble.sm{font-size:17px;min-height:0}
+.heard{color:var(--mut);font-size:15px;min-height:1.6em;margin:6px 4px}
+.ask{display:flex;gap:10px;align-items:stretch;flex-wrap:wrap}
+.mic{display:flex;align-items:center;gap:8px;font:inherit;font-weight:700;font-size:20px;background:var(--wood);color:#1c1c1c;border:0;border-radius:999px;padding:10px 22px;min-height:60px;cursor:pointer}
+.mic svg{width:26px;height:26px;fill:currentColor}
+.mic.on{background:#e05a4a;color:#fff;animation:pu 1s infinite}
+@keyframes pu{50%{box-shadow:0 0 0 10px rgba(224,90,74,.25)}}
+.tf{flex:1;display:flex;gap:8px;min-width:240px}
+input,select,textarea{font:inherit;font-size:16px;color:var(--ink);background:#1f1f1f;border:1px solid #555;border-radius:10px;padding:10px 12px;width:100%}
+.tf input{min-height:56px}
+.chips{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-top:14px}
+.chips button{font:inherit;font-weight:600;background:#333;color:var(--ink);border:1px solid #555;border-radius:12px;padding:10px;min-height:54px;text-align:start;cursor:pointer}
+.kiosk .tbar{background:transparent;justify-content:center}
+.ed{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:18px;padding:16px}
+.prev{position:sticky;top:10px;align-self:start}.small{color:var(--mut);font-size:15px}
+.pane{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.tabs button{font:inherit;font-weight:600;background:none;color:var(--ink);border:1px solid #555;border-radius:999px;padding:6px 14px;min-height:44px;cursor:pointer}
+.tabs button[aria-pressed=true]{background:var(--wood);color:#1c1c1c;border-color:var(--wood)}
+label{display:block;margin:10px 0;font-weight:600;font-size:15px}label>input,label>select,label>textarea{margin-top:4px;font-weight:400}
+label.ck{display:flex;align-items:center;gap:10px;min-height:44px}label.ck input{width:24px;height:24px}
+.cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}input[type=color]{height:48px;padding:4px}
+input[type=range]{padding:0;accent-color:var(--wood);min-height:40px}
+.qa{border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin:10px 0;background:#202020}
+.qa .hrow{justify-content:flex-start}
+h3{margin:18px 0 6px}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:20px;z-index:10}
+.modal[hidden]{display:none}
+.mbox{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px;max-width:520px;width:100%}
+.recdot::before{content:"";display:inline-block;width:14px;height:14px;border-radius:50%;background:#e05a4a;margin-inline-end:8px;animation:pu 1s infinite}
+@media(max-width:900px){.stage,.ed{grid-template-columns:minmax(0,1fr)}.prev{position:static}.cols{grid-template-columns:1fr 1fr}}
+.bulk{border:1px dashed var(--wood);border-radius:14px;padding:12px;margin:8px 0 14px}.bulk .btn{display:inline-flex}
+.fname{margin:2px 0}
+#qf{margin:4px 0 8px}.qa[hidden],.chips button[hidden]{display:none}
+.presets{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px}.pre{border:1px solid var(--line);border-radius:12px;padding:10px;background:#202020;display:flex;flex-direction:column;gap:2px}.pre.on{border-color:var(--wood);box-shadow:0 0 0 2px var(--wood) inset}.pre .hrow{justify-content:flex-start}
