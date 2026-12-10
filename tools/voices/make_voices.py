@@ -56,8 +56,12 @@ def get(path):
         return json.loads(r.read())
 
 
-def tts(text, speaker, speed):
-    req = urllib.request.Request(TTS + "/tts", data=json.dumps({"text": text, "speaker": speaker, "speed": speed}).encode(), headers={"content-type": "application/json"})
+def tts(text, speaker, speed, ref_audio=None, ref_text=None):
+    body = {"text": text, "speaker": speaker, "speed": speed}
+    if ref_audio:
+        # تسجيل صوت حقيقي لشخص موافق: النموذج بيتكلم بنفس نبرته
+        body.update(ref_audio=str((HUB / ref_audio).resolve()), ref_text=ref_text or "")
+    req = urllib.request.Request(TTS + "/tts", data=json.dumps(body).encode(), headers={"content-type": "application/json"})
     with urllib.request.urlopen(req, timeout=300) as r:
         return r.read()
 
@@ -96,7 +100,7 @@ def bank(all_answers):
     rb = robots()
     for c in load():
         r = rb.get(c["id"], {})
-        if not r.get("voice"):
+        if not r.get("voice") and not r.get("ref_audio"):
             print(f"تنبيه: {c['id']} لسه ملوش صوت مختار، هيتعمل بالصوت الافتراضي.")
         d = HUB / "clips" / c["id"]
         d.mkdir(parents=True, exist_ok=True)
@@ -106,7 +110,7 @@ def bank(all_answers):
             f = d / f"{x['id']}.wav"
             if f.exists():
                 continue
-            f.write_bytes(tts(x["say"], r.get("voice", ""), r.get("speed", 1.0)))
+            f.write_bytes(tts(x["say"], r.get("voice", ""), r.get("speed", 1.0), r.get("ref_audio"), r.get("ref_text")))
             print("اتعمل:", f.relative_to(HUB))
     print("خلص بنك الأصوات.")
 

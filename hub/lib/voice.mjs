@@ -3,6 +3,11 @@
 // ٢) أو خدمة أصوات مصرية من النت لو خالد وافق وحط مفتاحها على الجهاز.
 // لو مفيش ولا واحد: المحطة بترجع «مفيش صوت» والشاشة بتستخدم صوت الجهاز (بس مش بيتوزع على السماعات).
 
+import path from "node:path"
+import { fileURLToPath } from "node:url"
+const hubDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..")
+const refPath = (f) => (f ? path.resolve(hubDir, f) : undefined)
+
 const xml = (s) => String(s).replace(/[<>&'"]/g, (ch) => ({ "<": "&lt;", ">": "&gt;", "&": "&amp;", "'": "&apos;", '"': "&quot;" })[ch])
 
 export async function synth(cfg, robot, say) {
@@ -11,7 +16,8 @@ export async function synth(cfg, robot, say) {
     const r = await fetch(v.local_url, {
       method: "POST",
       headers: { "content-type": "application/json" },
-      body: JSON.stringify({ text: say, speaker: robot.voice || "", speed: robot.speed || 1 }),
+      // لو فيه تسجيل صوت حقيقي للشخصية (حد موافق سجّله): النموذج بيتكلم بنفس نبرته
+      body: JSON.stringify({ text: say, speaker: robot.voice || "", speed: robot.speed || 1, ref_audio: refPath(robot.ref_audio), ref_text: robot.ref_text || undefined }),
       signal: AbortSignal.timeout(60000),
     })
     if (!r.ok) throw new Error("local voice " + r.status)

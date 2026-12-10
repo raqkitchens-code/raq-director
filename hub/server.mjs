@@ -13,7 +13,7 @@ const P = (...a) => path.join(here, ...a)
 const readJSON = (f, d) => { try { return JSON.parse(fs.readFileSync(f, "utf8")) } catch { return d } }
 const writeJSON = (f, v) => { fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, JSON.stringify(v, null, 1)) }
 
-const CFG_FILE = P("config.json")
+const CFG_FILE = process.env.RAQ_HUB_CONFIG || P("config.json")
 if (!fs.existsSync(CFG_FILE)) fs.copyFileSync(P("config.example.json"), CFG_FILE)
 let cfg = readJSON(CFG_FILE, {})
 const D = loadDefaults(P("../public/family/defaults.js"))
@@ -21,6 +21,8 @@ const knowledge = readJSON(P("knowledge.json"), { packages: [] })
 const lex = loadLexicon(P("lexicon.json"))
 const LESSONS = P("data/lessons.json")
 const brain = new Brain(cfg.brain)
+await brain.ping()
+setInterval(() => brain.ping(), 30000).unref()
 let pending = null // درس مستني موافقة خالد
 const ch = (id) => D.chars.find((c) => c.id === id)
 const lessonsFor = (id) => readJSON(LESSONS, []).filter((l) => l.char === "all" || l.char === id).map((l) => l.text)
@@ -155,7 +157,7 @@ const host = cfg.lan ? "0.0.0.0" : "127.0.0.1"
 const port = Number(process.env.PORT || cfg.port || 8787)
 server.listen(port, host, () => {
   console.log(`محطة عيلة راق شغالة: افتح كروم على http://localhost:${port}`)
-  console.log(brain.available() ? `العقل الذكي جاهز (${brain.model}).` : "العقل الذكي مش متوصل: الروبوتات هترد من بنك الإجابات بس.")
+  console.log(brain.available() ? `العقل الذكي جاهز (${brain.model}).` : brain.provider === "local" ? "العقل المجاني مش شغال (شغّل برنامج أولاما ونزّل النموذج): الروبوتات هترد من بنك الإجابات بس." : "العقل الذكي مش متوصل: الروبوتات هترد من بنك الإجابات بس.")
   console.log(`الصوت: ${cfg.voice?.provider || "صوت الجهاز بس"}`)
 })
 export { server, ask }

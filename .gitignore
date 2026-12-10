@@ -7,3 +7,4 @@ hub/config.json
 hub/data/
 hub/clips/
 tools/voices/.venv/
+hub/voices/
