@@ -3,3 +3,7 @@ dist
 *.local
 .DS_Store
 test-results
+hub/config.json
+hub/data/
+hub/clips/
+tools/voices/.venv/

@@ -1,5 +1,18 @@
 # Changelog
 
+## family hub 1 — 2026-12-10
+- New `hub/`: one showroom laptop runs all four robots (Khaled approved the live-agent brief 2026-12-10).
+  Local Node server + Chrome console: push-to-talk or always-on listening (ar-EG), routes by name,
+  per-robot speaker through `AudioContext.setSinkId`, per-robot light level over Web Serial.
+- Answer order: price/offer/delivery/personal traps → 400-answer bank (+ recorded clip) → Claude
+  (persona, place, master-data knowledge without prices, Khaled's approved lessons) → output filter.
+- Egyptian speech: lexicon + numbers and phone in Egyptian words, no tashkeel; 100-sentence test page.
+- Owner mode (PIN): stop, introduce, teach with confirm, improvised dialog for filming; scene player.
+- Voices: `tools/voices/` runs the open Egyptian model (VoiceTut-TTS, Apache-2.0) on the laptop:
+  5 samples per character, then the answer bank as clips. Optional Azure ar-EG voices.
+- `firmware/raq_lights`: Arduino sketch for 4 WS2812B strips.
+- Tests: `hub/` node tests (30 price traps, filter, routing, pronunciation, no prices, live server).
+
 ## family 1 — 2026-12-09
 - New separate app at `/family/` («عيلة راق»), installable on its own: the four talking package
   models (رشيد، لمعة، وقار، الأسطى). Static files in `public/family/`, no build step, no server.

@@ -1,0 +1,18 @@
+{
+ "about": "إعدادات محطة عيلة راق. انسخ الملف ده باسم config.json (المحطة بتعمل كده لوحدها أول مرة). مفيش أي مفتاح أو كلمة سر للخدمات هنا: المفاتيح في متغيرات البيئة على الجهاز بس.",
+ "port": 8787,
+ "lan": false,
+ "pin": "",
+ "brain": { "model": "claude-opus-5-5", "effort": "low", "maxTokens": 1024 },
+ "voice": {
+  "provider": "local",
+  "local_url": "http://127.0.0.1:8020/tts",
+  "azure": { "region": "", "key_env": "AZURE_SPEECH_KEY" }
+ },
+ "robots": {
+  "rashid": { "voice": "", "speed": 0.95, "azure_voice": "ar-EG-ShakirNeural", "pitch": "-6%", "rate": "-8%" },
+  "lamaa": { "voice": "", "speed": 1.1, "azure_voice": "ar-EG-SalmaNeural", "pitch": "+8%", "rate": "+8%" },
+  "waqar": { "voice": "", "speed": 0.9, "azure_voice": "ar-EG-SalmaNeural", "pitch": "-4%", "rate": "-12%" },
+  "osta": { "voice": "", "speed": 1.15, "azure_voice": "ar-EG-ShakirNeural", "pitch": "+4%", "rate": "+12%" }
+ }
+}

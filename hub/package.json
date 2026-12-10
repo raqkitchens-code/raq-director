@@ -1,0 +1,16 @@
+{
+  "name": "raq-family-hub",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "محطة عيلة راق: بتشغّل الأربع روبوتات من جهاز واحد في المعرض",
+  "scripts": {
+    "start": "node server.mjs",
+    "knowledge": "node lib/build-knowledge.mjs",
+    "test": "node --test tests/*.test.mjs"
+  },
+  "engines": { "node": ">=20" },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.19.0"
+  }
+}
