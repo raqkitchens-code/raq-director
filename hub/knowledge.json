@@ -1,0 +1,205 @@
+{
+ "from": {
+  "file": "RAQ-docs/master-data/master_data_v1.json",
+  "version": "1.3.0",
+  "as_of": "2026-10-03"
+ },
+ "packages": [
+  {
+   "id": "PKG-RASHIDA",
+   "name": "الرشيدة",
+   "warranty_years": 7,
+   "parts": [
+    {
+     "part": "chassis",
+     "spec": "كونتر HPL أبيض (plywood)"
+    },
+    {
+     "part": "back",
+     "spec": "MDF ملامين"
+    },
+    {
+     "part": "hinges",
+     "spec": "Simat تركي"
+    },
+    {
+     "part": "drawer_runners",
+     "spec": "مجر جانبي Soft Close"
+    },
+    {
+     "part": "doors",
+     "spec": "HPL: خشبي / سادة / مشبح"
+    },
+    {
+     "part": "accessories",
+     "spec": "4 إكسسوارات مجانية"
+    }
+   ]
+  },
+  {
+   "id": "PKG-TAALOK",
+   "name": "تألق",
+   "warranty_years": 7,
+   "parts": [
+    {
+     "part": "chassis",
+     "spec": "كونتر HPL أبيض"
+    },
+    {
+     "part": "back",
+     "spec": "MDF ملامين"
+    },
+    {
+     "part": "hinges",
+     "spec": "Simat تركي"
+    },
+    {
+     "part": "drawer_runners",
+     "spec": "مجر سفلي"
+    },
+    {
+     "part": "opening",
+     "spec": "تاتش"
+    },
+    {
+     "part": "doors",
+     "spec": "لامع: Lumber J أو كونتر VIP لامع"
+    },
+    {
+     "part": "accessories",
+     "spec": "4 إكسسوارات مجانية"
+    }
+   ]
+  },
+  {
+   "id": "PKG-MALAKIA",
+   "name": "الملكية",
+   "warranty_years": 12,
+   "parts": [
+    {
+     "part": "chassis",
+     "spec": "كونتر (plywood). وHPL Good Wood ممكن في الشاسيه"
+    },
+    {
+     "part": "back",
+     "spec": "كونتر طبقات (3-ply)"
+    },
+    {
+     "part": "hinges",
+     "spec": "Blum نمساوي"
+    },
+    {
+     "part": "drawer_runners",
+     "spec": "مجر سفلي"
+    },
+    {
+     "part": "doors",
+     "spec": "Good Wood: Polyback / Acrylic / LG — القلب كونتر، مفيهوش MDF"
+    },
+    {
+     "part": "accessories",
+     "spec": "4 إكسسوارات مجانية"
+    }
+   ]
+  }
+ ],
+ "free_accessories": [
+  "رشاقة",
+  "ترولي",
+  "منظم معالق",
+  "أدراج خضار"
+ ],
+ "services": [
+  "مطابخ خشب",
+  "دريسينج",
+  "ديكورات",
+  "تجاليد",
+  "ألومنيوم (شبابيك)",
+  "وحدات TV",
+  "وحدات حمام",
+  "أثاث مفصّل",
+  "التصميم (خدمة مدفوعة منفصلة)",
+  "المعاينة"
+ ],
+ "warranty": [
+  {
+   "name": "مطبخ فيه أي MDF",
+   "years": 7,
+   "condition": "أي MDF في المطبخ"
+  },
+  {
+   "name": "مطبخ كونتر بالكامل من غير MDF",
+   "years": 10,
+   "condition": "مطبخ كونتر بالكامل (مفيش أي MDF)"
+  },
+  {
+   "name": "كونتر بالكامل + بلوم",
+   "years": 12,
+   "condition": "كونتر بالكامل + مفصلات بلوم"
+  },
+  {
+   "name": "دريسينج ساندوتش ملامين",
+   "years": 7,
+   "condition": "Counter Sandwich Melamine"
+  },
+  {
+   "name": "دريسينج HPL 3-Ply",
+   "years": 10,
+   "condition": "Counter HPL 3-Ply"
+  }
+ ],
+ "materials": [
+  "كونتر HPL أبيض (plywood)",
+  "HPL Good Wood / خشبي",
+  "MDF ملامين (ظهر)",
+  "كونتر طبقات (3-ply)",
+  "كونتر ساندوتش ملامين",
+  "ضرف HPL (خشبي / سادة / مشبح)",
+  "MDF لامع (أو PVC بديل) للضرف العلوي اللامع",
+  "Lumber J لامع",
+  "كونتر VIP لامع",
+  "Good Wood Polyback / Acrylic",
+  "Good Wood LG",
+  "مفصلات Simat تركي",
+  "مفصلات Blum نمساوي",
+  "مجر جانبي Soft Close",
+  "مجر سفلي",
+  "فتح تاتش",
+  "زجاج 6 مم أسود عاكس",
+  "بروفايل دريسينج 4 سم"
+ ],
+ "terms": [
+  {
+   "heard": "ميجر سوفت",
+   "means": "مجر أدراج Soft Close (جانبي أو سفلي)"
+  },
+  {
+   "heard": "مشبح",
+   "means": "مشبح (تصنيف شكل وملمس HPL)"
+  },
+  {
+   "heard": "VIP كونتر",
+   "means": "كونتر VIP لامع"
+  },
+  {
+   "heard": "الميجا / Mega",
+   "means": "مجرة درج"
+  },
+  {
+   "heard": "جدود",
+   "means": "Good Wood"
+  },
+  {
+   "heard": "النبو جي لامع زوج",
+   "means": null
+  },
+  {
+   "heard": "ألوموتال",
+   "means": "ألومنيوم"
+  },
+  {
+   "heard": "بلكار / بلاكار / البليكار",
+   "means": "بلاكار"
+  }
+ ]
+}

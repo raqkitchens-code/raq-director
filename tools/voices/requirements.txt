@@ -1,0 +1,6 @@
+# نموذج الصوت المصري المفتوح (رخصة Apache-2.0)، ونموذج السماع (رخصة MIT)، واللي محتاجينه
+torch
+torchaudio
+git+https://github.com/k2-fsa/OmniVoice.git
+voicetut-tts
+faster-whisper

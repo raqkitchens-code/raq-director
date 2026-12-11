@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>محطة عيلة راق</title>
+<link rel="stylesheet" href="/console/console.css">
+</head>
+<body>
+<header class="top">
+  <h1>محطة عيلة راق</h1>
+  <div id="status" class="status"></div>
+  <nav class="tabs">
+    <button data-tab="live" class="on">المعرض</button>
+    <button data-tab="scene">مشهد تصوير</button>
+    <button data-tab="pron">اختبار النطق</button>
+    <button data-tab="setup">الضبط</button>
+  </nav>
+</header>
+
+<main>
+  <section id="tab-live" class="tab on">
+    <div id="robots" class="robots"></div>
+    <div class="talk">
+      <button id="mic" class="mic" title="اضغط واتكلم (أو زرار المسافة)">🎙️ <span>اضغط واتكلم</span></button>
+      <label class="chk"><input type="checkbox" id="always"> سماع على طول</label>
+      <form id="typeForm" class="type"><input id="typeIn" placeholder="أو اكتب سؤال هنا…" autocomplete="off"><button>اسأل</button></form>
+      <button id="stopAll" class="ghost">اسكتوا</button>
+    </div>
+    <div id="pending" class="pending" hidden></div>
+    <div id="heard" class="heard"></div>
+    <ol id="log" class="log"></ol>
+  </section>
+
+  <section id="tab-scene" class="tab">
+    <p class="hint">اكتب المشهد سطر سطر: اسم الشخصية وبعدها نقطتين والكلام. سطور «خالد» بتظهرلك على الشاشة، والمشهد بيستناك تقولها وتدوس مسافة.</p>
+    <textarea id="script" rows="10">خالد: يا رشيد، عرّف الناس بنفسك.
+رشيد: أنا رشيد، الواد العاقل في العيلة. ضهري ميلامين ومفصلاتي سيمات، ومش بتفشخر.
+لمعة: عاقل آه، بس مفيش لمعة يا رشيد!
+وقار: اهدوا يا ولاد. كل واحد فيكم ليه زبونه.</textarea>
+    <div class="row">
+      <button id="playScene" class="pri">ابدأ المشهد</button>
+      <button id="stopScene" class="ghost">وقّف</button>
+      <span class="sep"></span>
+      <select id="dlgA"></select><span>يتكلم مع</span><select id="dlgB"></select>
+      <input id="dlgTopic" placeholder="عن إيه؟ (مثلًا: اللامع ولا الخشبي)">
+      <button id="playDialog">حوار ارتجالي</button>
+    </div>
+    <div id="cue" class="cue" hidden></div>
+  </section>
+
+  <section id="tab-pron" class="tab">
+    <p class="hint">كل جملة اسمعها، وعلّم «مصري سليم» أو «غلط». مفيش تشغيل للمعرض غير لما ٩٥ جملة على الأقل يعدّوا لكل صوت.</p>
+    <div class="row"><span>الصوت:</span><select id="pronChar"></select><button id="pronSave" class="pri">احفظ النتيجة</button><b id="pronScore"></b></div>
+    <ol id="pronList" class="pron"></ol>
+  </section>
+
+  <section id="tab-setup" class="tab">
+    <div class="card">
+      <h3>وضع المدير</h3>
+      <p class="hint">بيخلّيك تعلّم الروبوتات وتديهم أوامر بصوتك: «اسكت»، «عرّفوا نفسكم»، «اتعلم إن…»، «اتكلم مع لمعة عن…».</p>
+      <div class="row"><input id="pin" type="password" inputmode="numeric" placeholder="كلمة السر"><button id="ownerBtn">ادخل</button><b id="ownerState"></b></div>
+    </div>
+    <div class="card">
+      <h3>السماعات والميكروفون</h3>
+      <p class="hint">وصّل كروت الصوت الأربعة، ودوس هنا مرة عشان كروم يوريك أسماءهم، وبعدين اختار لكل روبوت سماعته من فوق.</p>
+      <button id="permBtn">اسمح بالسماعات والميكروفون</button>
+    </div>
+    <div class="card">
+      <h3>الأنوار</h3>
+      <p class="hint">وصّل لوحة الأنوار بسلك، ودوس هنا واختارها من القايمة.</p>
+      <div class="row"><button id="serialBtn">وصّل لوحة الأنوار</button><b id="serialState">مش متوصلة: النور بيظهر على الشاشة بس</b></div>
+    </div>
+    <div class="card">
+      <h3>اللي اتعلموه</h3>
+      <ol id="lessons" class="lessons"></ol>
+    </div>
+    <div class="card">
+      <h3>العقل والصوت</h3>
+      <div id="brainInfo" class="hint"></div>
+    </div>
+  </section>
+</main>
+<script src="/console/console.js"></script>
+</body>
+</html>
