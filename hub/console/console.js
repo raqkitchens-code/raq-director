@@ -104,7 +104,56 @@
   // ---------- الميكروفون ----------
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition
   let rec = null, listening = false, wantListen = false
+  // ---------- السماع على اللابتوب نفسه (من غير نت) ----------
+  const L = { ctx: null, stream: null, node: null, buf: [], on: false, talking: false, silence: 0, len: 0 }
+  function wav16(chunks, rate) {
+    const n = chunks.reduce((a, c) => a + c.length, 0)
+    const dv = new DataView(new ArrayBuffer(44 + n * 2))
+    const w = (o, t) => [...t].forEach((ch, i) => dv.setUint8(o + i, ch.charCodeAt(0)))
+    w(0, "RIFF"); dv.setUint32(4, 36 + n * 2, true); w(8, "WAVE"); w(12, "fmt "); dv.setUint32(16, 16, true); dv.setUint16(20, 1, true); dv.setUint16(22, 1, true)
+    dv.setUint32(24, rate, true); dv.setUint32(28, rate * 2, true); dv.setUint16(32, 2, true); dv.setUint16(34, 16, true); w(36, "data"); dv.setUint32(40, n * 2, true)
+    let o = 44
+    for (const c of chunks) for (let i = 0; i < c.length; i++, o += 2) dv.setInt16(o, Math.max(-1, Math.min(1, c[i])) * 0x7fff, true)
+    return new Blob([dv], { type: "audio/wav" })
+  }
+  async function localStart() {
+    if (L.on) return
+    L.stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } })
+    L.ctx = new AudioContext({ sampleRate: 16000 })
+    const src = L.ctx.createMediaStreamSource(L.stream)
+    L.node = L.ctx.createScriptProcessor(4096, 1, 1)
+    src.connect(L.node); L.node.connect(L.ctx.destination)
+    L.on = true; listening = true; $("#mic").classList.add("on"); $("#heard").textContent = "سامعك…"
+    const step = 4096 / L.ctx.sampleRate
+    L.node.onaudioprocess = (e) => {
+      if (S.speaking) { L.talking = false; L.buf = []; return } // مش بيسمع نفسه
+      const d = new Float32Array(e.inputBuffer.getChannelData(0))
+      let sum = 0; for (const v of d) sum += v * v
+      const loud = Math.sqrt(sum / d.length) > 0.015
+      if (loud) { L.talking = true; L.silence = 0 }
+      if (L.talking) { L.buf.push(d); L.len += step; if (!loud) L.silence += step }
+      if (L.talking && (L.silence > 0.8 || L.len > 12)) {
+        const chunks = L.buf; L.buf = []; L.talking = false; L.silence = 0; L.len = 0
+        if (!$("#always").checked) localStop()
+        sendSpeech(wav16(chunks, L.ctx?.sampleRate || 16000))
+      }
+    }
+  }
+  function localStop() {
+    L.on = false; listening = false; $("#mic").classList.remove("on")
+    try { L.node?.disconnect(); L.stream?.getTracks().forEach((t) => t.stop()); L.ctx?.close() } catch { /* مقفول */ }
+    L.ctx = null
+  }
+  async function sendSpeech(blob) {
+    $("#heard").textContent = "بفهم الكلام…"
+    const r = await fetch("/api/stt", { method: "POST", headers: { "content-type": "audio/wav" }, body: blob }).then((x) => x.json()).catch(() => ({ text: "" }))
+    $("#heard").textContent = r.text || "مسمعتش كويس، قول تاني."
+    if (r.text && r.text.trim().length > 1) handle(r.text.trim())
+  }
+  const useLocal = () => S.state?.stt === "local"
+
   function startMic() {
+    if (useLocal()) return localStart().catch(() => alert("الميكروفون مش متاح."))
     if (!SR) return alert("الميكروفون بالكلام محتاج كروم.")
     if (listening) return
     rec = new SR(); rec.lang = "ar-EG"; rec.interimResults = true; rec.continuous = $("#always").checked
@@ -118,9 +167,9 @@
     rec.onerror = () => {}
     rec.start(); listening = true; $("#mic").classList.add("on")
   }
-  function stopMic() { wantListen = false; try { rec?.stop() } catch { /* مقفول */ } }
-  function pauseMic() { if (listening) { try { rec.abort() } catch { /* مقفول */ } } }
-  function resumeMic() { if (!S.speaking && wantListen && $("#always").checked) setTimeout(startMic, 400) }
+  function stopMic() { wantListen = false; if (L.on) return localStop(); try { rec?.stop() } catch { /* مقفول */ } }
+  function pauseMic() { if (L.on) return; if (listening) { try { rec.abort() } catch { /* مقفول */ } } }
+  function resumeMic() { if (L.on) return; if (!S.speaking && wantListen && $("#always").checked) setTimeout(startMic, 400) }
 
   // ---------- فهم الكلام ----------
   const nameOf = (id) => S.chars.find((c) => c.id === id)?.name || id
@@ -194,12 +243,14 @@
   function statusText() {
     const b = S.state?.brain ? "العقل الذكي متوصل" : "العقل الذكي مش متوصل (بنك الإجابات بس)"
     const v = { local: "صوت مصري على الجهاز", "local-off": "خادم الصوت المصري مقفول: صوت الجهاز بس", azure: "أصوات مصرية من النت", "azure-off": "مفتاح الأصوات ناقص: صوت الجهاز بس", none: "صوت الجهاز بس" }[S.state?.voice] || S.state?.voice
-    return `${b} · ${v}${S.owner ? " · وضع المدير" : ""}`
+    const h = S.state?.stt === "local" ? "السماع على الجهاز" : "السماع من المتصفح"
+    const m = S.state?.semantic ? " · البحث بالمعنى" : ""
+    return `${b} · ${v} · ${h}${m}${S.owner ? " · وضع المدير" : ""}`
   }
   function tileNote(id, t) { const e = document.getElementById("note-" + id); if (e) e.textContent = t }
   function select(id) { S.sel = id; document.querySelectorAll(".robot").forEach((e) => e.classList.toggle("sel", e.dataset.id === id)) }
   function log(q, r) {
-    const src = { bank: "من البنك", brain: "العقل الذكي", trap: "تحويل لخالد", blocked: "اتمنع", fallback: "مش عارف", command: "أمر", script: "مشهد" }[r.source] || r.source
+    const src = { bank: r.how === "meaning" ? "من البنك بالمعنى" : "من البنك", brain: "العقل الذكي", trap: "تحويل لخالد", blocked: "اتمنع", fallback: "مش عارف", command: "أمر", script: "مشهد" }[r.source] || r.source
     const li = document.createElement("li")
     li.innerHTML = `<small>${esc(q)}</small><br><b>${esc(nameOf(r.char))}:</b>${esc(r.text)} <small>(${esc(src)})</small>`
     $("#log").prepend(li)

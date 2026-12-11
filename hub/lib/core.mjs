@@ -20,6 +20,10 @@ export function loadDefaults(file) {
 
 // ---------- بنك الإجابات ----------
 export function match(c, text) {
+  const r = matchScored(c, text)
+  return r.score >= 3 ? r.qa : null
+}
+export function matchScored(c, text) {
   const t = " " + norm(text) + " "
   let best = null, top = 0
   for (const x of c.qa) {
@@ -28,7 +32,7 @@ export function match(c, text) {
     for (const w of norm(x.q).split(" ")) if (w.length > 2 && t.includes(" " + w + " ")) s += 1
     if (s > top) { top = s; best = x }
   }
-  return top >= 3 ? best : null
+  return { qa: best, score: top }
 }
 
 // ---------- مين المقصود ----------

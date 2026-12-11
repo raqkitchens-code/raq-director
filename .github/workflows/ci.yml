@@ -23,4 +23,4 @@ jobs:
         with: { node-version: 22 }
       - run: npm ci
       - run: npm test
-      - run: python3 -m py_compile ../tools/voices/voice_server.py ../tools/voices/make_voices.py
+      - run: python3 -m py_compile ../tools/voices/voice_server.py ../tools/voices/make_voices.py ../tools/voices/stt_server.py

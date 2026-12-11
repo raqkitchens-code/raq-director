@@ -11,6 +11,8 @@
   "effort": "low",
   "maxTokens": 1024
  },
+ "stt": { "provider": "local", "local_url": "http://127.0.0.1:8021" },
+ "search": { "semantic": true, "model": "bge-m3", "threshold": 0.8 },
  "voice": {
   "provider": "local",
   "local_url": "http://127.0.0.1:8020/tts",

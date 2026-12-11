@@ -4,9 +4,10 @@ import http from "node:http"
 import fs from "node:fs"
 import path from "node:path"
 import { fileURLToPath } from "node:url"
-import { loadDefaults, match, inputTrap, TRAP_REPLY, outputBlocked, SAFE_OUT, speakable, loadLexicon, ownerCommand } from "./lib/core.mjs"
+import { loadDefaults, matchScored, inputTrap, TRAP_REPLY, outputBlocked, SAFE_OUT, speakable, loadLexicon, ownerCommand } from "./lib/core.mjs"
 import { Brain } from "./lib/brain.mjs"
 import { synth, speakers } from "./lib/voice.mjs"
+import { Semantic } from "./lib/semantic.mjs"
 
 const here = path.dirname(fileURLToPath(import.meta.url))
 const P = (...a) => path.join(here, ...a)
@@ -23,6 +24,10 @@ const LESSONS = P("data/lessons.json")
 const brain = new Brain(cfg.brain)
 await brain.ping()
 setInterval(() => brain.ping(), 30000).unref()
+const sem = new Semantic({ ...(cfg.search || {}), url: cfg.search?.url || cfg.brain?.local_url, cacheFile: P("data/embeddings.json") })
+if (cfg.search?.semantic !== false) {
+  sem.build(D.chars).then((n) => console.log(`البحث بالمعنى جاهز (${n} سؤال).`)).catch(() => console.log("البحث بالمعنى مش شغال (نموذج الأرقام مش متسطب): البحث بالكلمات بس."))
+}
 let pending = null // درس مستني موافقة خالد
 const ch = (id) => D.chars.find((c) => c.id === id)
 const lessonsFor = (id) => readJSON(LESSONS, []).filter((l) => l.char === "all" || l.char === id).map((l) => l.text)
@@ -60,8 +65,13 @@ async function ask({ char, text, owner }) {
   }
   const trap = inputTrap(text)
   if (trap) return out(c, TRAP_REPLY[trap], "trap")
-  const hit = match(c, text)
-  if (hit && !/\[يملاه/.test(hit.a)) return out(c, hit.a, "bank", { qaId: hit.id, clip: clipFor(c.id, hit.id) })
+  // البنك: الكلمات الأول، لو مش واضحة قوي نشوف بالمعنى
+  const bank = (x, how) => (x && !/\[يملاه/.test(x.a) ? out(c, x.a, "bank", { qaId: x.id, clip: clipFor(c.id, x.id), how }) : null)
+  const kw = matchScored(c, text)
+  if (kw.score >= 5) { const r = bank(kw.qa, "words"); if (r) return r }
+  const s = await sem.best(c, text).catch(() => null)
+  if (s && s.sim >= sem.threshold) { const r = bank(s.qa, "meaning"); if (r) return r }
+  if (kw.score >= 3) { const r = bank(kw.qa, "words"); if (r) return r }
   try {
     const r = await brain.reply(c, D, knowledge, lessonsFor(c.id), text)
     if (r) return out(c, r, "brain")
@@ -98,6 +108,10 @@ function serveFile(res, root, rel) {
 }
 const json = (res, v, code = 200) => { res.writeHead(code, { "content-type": "application/json; charset=utf-8" }); res.end(JSON.stringify(v)) }
 const body = (req) => new Promise((ok, no) => { let s = ""; req.on("data", (d) => { s += d; if (s.length > 1e6) req.destroy() }); req.on("end", () => { try { ok(s ? JSON.parse(s) : {}) } catch (e) { no(e) } }) })
+async function sttStatus() {
+  if ((cfg.stt?.provider || "local") !== "local") return "browser"
+  try { const r = await fetch((cfg.stt?.local_url || "http://127.0.0.1:8021") + "/health", { signal: AbortSignal.timeout(1500) }); return r.ok ? "local" : "browser" } catch { return "browser" }
+}
 async function voiceStatus() {
   const v = cfg.voice?.provider || "none"
   if (v === "local") return (await speakers(cfg)).length ? "local" : "local-off"
@@ -118,11 +132,20 @@ const server = http.createServer(async (req, res) => {
       if (p.startsWith("/family/")) return serveFile(res, P("../public/family"), p.slice(8) || "index.html")
       if (p === "/api/state") return json(res, {
         chars: D.chars.map((c) => ({ id: c.id, name: c.name, pkg: c.pkg, face: c.face, hooks: c.hooks, main: c.qa.filter((x) => x.main).map((x) => x.q) })),
-        brain: brain.available(), model: brain.model, voice: await voiceStatus(), robots: cfg.robots || {},
+        brain: brain.available(), model: brain.model, semantic: sem.ready, stt: await sttStatus(), voice: await voiceStatus(), robots: cfg.robots || {},
         lessons: readJSON(LESSONS, []), usage: brain.usage, pinSet: !!cfg.pin, knowledgeFrom: knowledge.from,
       })
       if (p === "/api/voices") return json(res, await speakers(cfg))
       if (p === "/api/pron-test") return json(res, { sentences: fs.readFileSync(P("tests/egyptian-100.txt"), "utf8").split("\n").map((s) => s.trim()).filter((s) => s && !s.startsWith("#")), results: readJSON(P("data/pron-test.json"), null) })
+    }
+    if (req.method === "POST" && p === "/api/stt") {
+      // الصوت من الميكروفون بيتحول لكلام على اللابتوب نفسه، ومش بيطلع برا الجهاز
+      const chunks = []; let n = 0
+      for await (const d of req) { n += d.length; if (n > 8e6) { res.writeHead(413); return res.end() } chunks.push(d) }
+      try {
+        const r = await fetch((cfg.stt?.local_url || "http://127.0.0.1:8021") + "/stt", { method: "POST", headers: { "content-type": "audio/wav" }, body: Buffer.concat(chunks), signal: AbortSignal.timeout(60000) })
+        return json(res, r.ok ? await r.json() : { text: "", error: "stt" }, r.ok ? 200 : 502)
+      } catch { return json(res, { text: "", error: "stt-off" }, 503) }
     }
     if (req.method === "POST") {
       const b = await body(req)
